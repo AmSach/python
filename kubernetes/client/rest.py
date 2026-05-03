@@ -40,7 +40,10 @@ class RESTResponse(io.IOBase):
 
     def getheaders(self):
         """Returns a dictionary of the response headers."""
-        return self.urllib3_response.getheaders()
+        # urllib3 2.0+ removed getheaders() in favor of the headers attribute.
+        # Use getattr to support both old and new urllib3 versions.
+        return getattr(self.urllib3_response, 'getheaders',
+                       lambda: self.urllib3_response.headers)()
 
     def getheader(self, name, default=None):
         """Returns a given response header."""
