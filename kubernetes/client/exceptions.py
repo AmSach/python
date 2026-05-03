@@ -107,7 +107,12 @@ class ApiException(OpenApiException):
             self.status = http_resp.status
             self.reason = http_resp.reason
             self.body = http_resp.data
-            self.headers = http_resp.getheaders()
+            # urllib3 2.0+ removed getheaders() in favor of the headers attribute.
+            try:
+                self.headers = http_resp.getheaders()
+            except AttributeError:
+                # Fallback for urllib3 >= 2.0
+                self.headers = getattr(http_resp, 'headers', None)
         else:
             self.status = status
             self.reason = reason
